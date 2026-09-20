@@ -11,32 +11,49 @@
 #include "G4Threading.hh"
 #include "G4Accumulable.hh"
 
-//create a Run Action class, inheriting from GEANT4's generic Run Action class
+class MyDetectorConstruction; // Forward declaration
+
 class MyRunAction : public G4UserRunAction
 {
     public:
-        MyRunAction(); //constructor
-        ~MyRunAction(); //destructor
+        MyRunAction();
+        ~MyRunAction();
 
-        virtual void BeginOfRunAction(const G4Run*); //function to perform any action before each run
-        virtual void EndOfRunAction(const G4Run*); //function to perform any action after each run
+        virtual void BeginOfRunAction(const G4Run*);
+        virtual void EndOfRunAction(const G4Run*);
+        
+        void SetDetectorConstruction(MyDetectorConstruction* det) { fDetector = det; }
 
-  // استبدلي الـ G4int القديمة بهذا التعريف الذكي:
-    G4Accumulable<G4int> nTarget = 0;
-    G4Accumulable<G4int> nFastFilter = 0;
-    G4Accumulable<G4int> nModerator = 0;
-    G4Accumulable<G4int> nGamma = 0;
-    G4Accumulable<G4int> nCollimator = 0;
-    G4Accumulable<G4int> nReflector = 0;
-    G4Accumulable<G4int> nDetector = 0;
-     
-     // أضيفي هذه الأسطر داخل تعريف الكلاس MyRunAction في ملف runaction.hh تحت العدادات الأخرى
-    G4Accumulable<G4double> dFastAccumulated = 0;
-    G4Accumulable<G4double> dGammaAccumulated = 0;
+        // عدادات العد الهندسي واجتياز المكونات
+        G4Accumulable<G4int> nTarget = 0;
+        G4Accumulable<G4int> nFastFilter = 0;
+        G4Accumulable<G4int> nModerator = 0;
+        G4Accumulable<G4int> nCollimator = 0;
+        G4Accumulable<G4int> nReflector = 0;
+        G4Accumulable<G4int> nGammaFilter = 0;
+        G4Accumulable<G4int> nDetector = 0;
+         
+        // عدادات الكيرما المنفصلة (Flux vs Current)
+        G4Accumulable<G4double> dFastFluxAccumulated = 0;
+        G4Accumulable<G4double> dFastCurrentAccumulated = 0;
+        G4Accumulable<G4double> dGammaFluxAccumulated = 0;
+        G4Accumulable<G4double> dGammaCurrentAccumulated = 0;
 
-    G4Accumulable<G4int> nThermalFluxCount = 0; // تم تغيير الاسم هنا لمنع التكرار
-    G4Accumulable<G4int> nEpithermal = 0;
-    G4Accumulable<G4int> nFast = 0;
+        // عدادات الفيض (Surface Flux / Cosine Corrected)
+        G4Accumulable<G4int> nThermalFluxCount = 0;
+        G4Accumulable<G4int> nEpithermalFlux = 0;
+        G4Accumulable<G4int> nFastFlux = 0;
+        G4Accumulable<G4int> nGammaFlux = 0;
+
+        // عدادات التيار (Surface Current / No Cosine)
+        G4Accumulable<G4int> nThermalCurrentCount = 0;
+        G4Accumulable<G4int> nEpithermalCurrent = 0;
+        G4Accumulable<G4int> nFastCurrent = 0;
+        G4Accumulable<G4int> nGammaCurrent = 0;
+
+    private:
+        MyDetectorConstruction* fDetector;          
 };
 
 #endif
+
