@@ -74,12 +74,12 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4cout << "\n*** CONSTRUCTING REFLECTOR STAGE: fixed moderator = 34.0 cm, reflector thickness = "
         << fReflectorThickness / cm
         << " cm ***\n" << G4endl;
-       
+        
     G4double hzFastFilter = (0.7 / 2.0)*cm;
     G4double hzGammaFilter = (3.0 / 2.0)*cm;
     G4double hzCollimator = (5.0 / 2.0)*cm;  
 
-    G4double beamPipeRadius = 3.0 * cm;          
+    G4double beamPipeRadius = 3.0 * cm;         
     G4double pbSleeveThickness = 3.0 * cm;     
 
     G4double currentZ = 0.*cm;
@@ -153,7 +153,10 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     gammaVis->SetForceSolid(true);
     logicGammaFilter->SetVisAttributes(gammaVis);
 
-    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX, bsaY, hzCollimator);
+    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", 
+                                             bsaX + 10 *cm, 
+                                             bsaY + 10 *cm, 
+                                             hzCollimator);
     G4double Rmin1_tunnel = 0.*mm;     
     G4double Rmax1_tunnel = 9.0*cm;     
     G4double Rmin2_tunnel = 0.*mm;     
@@ -205,9 +208,9 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicPbSleeve->SetVisAttributes(sleeveVis);
 
     G4Box *solidOuterReflector = new G4Box("solidOuterReflector", 
-                                          bsaX + fReflectorThickness, 
-                                          bsaY + fReflectorThickness, 
-                                          reflectorHalfLength);
+                                         bsaX + fReflectorThickness, 
+                                         bsaY + fReflectorThickness, 
+                                         reflectorHalfLength);
 
     G4Box *solidInnerBsaSpace = new G4Box("solidInnerBsaSpace", bsaX, bsaY, halfBsaLength + 0.1*cm); 
     G4ThreeVector bsaSubPos(0., 0., bsaCenterZ - reflectorCenterZ);
