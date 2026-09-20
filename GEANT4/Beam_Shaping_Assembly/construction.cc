@@ -1,8 +1,8 @@
 #include "construction.hh"
-#include "G4PVPlacement.hh"  
+#include "G4PVPlacement.hh" 
 #include "G4SubtractionSolid.hh" 
-#include "G4Cons.hh"             
-#include "G4Tubs.hh"             
+#include "G4Cons.hh"               
+#include "G4Tubs.hh"               
 #include "G4VisAttributes.hh"    
 #include "G4Colour.hh"           
 #include "G4SDManager.hh" 
@@ -32,7 +32,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
 
     G4Material* vacuum = nist->FindOrBuildMaterial("G4_Galactic");
     
-    // --- 1. إصلاح مادة الهدف لتكون ^7Li النقي علمياً بدلاً من G4_Li الطبيعي ---
+    // --- تعريف مادة الهدف ^7Li النقي علمياً ---
     G4Isotope* Li7 = new G4Isotope("Li7", 3, 7, 7.016*g/mole);
     G4Element* elLi7 = new G4Element("Lithium-7", "Li7", 1);
     elLi7->AddIsotope(Li7, 1.0);
@@ -41,7 +41,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4Material* targetLi7 = new G4Material("Target_Li7", liDensity, 1);
     targetLi7->AddElement(elLi7, 1);
 
-    // --- تعريف غاز BF3 يدويًا ---
+    // --- تعريف غاز BF3 للكاشف ---
     G4Element* elB = nist->FindOrBuildElement("B");
     G4Element* elF = nist->FindOrBuildElement("F");
     G4Material* BF3Gas = new G4Material("BF3Gas", 0.00276*g/cm3, 2);
@@ -51,56 +51,50 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     // مواد الـ BSA والمواصفات
     G4Material *nickel = nist->FindOrBuildMaterial("G4_Ni");  
     G4Material *lead = nist->FindOrBuildMaterial("G4_Pb");                 
-    G4Material *bismuth = nist->FindOrBuildMaterial("G4_Bi");             
+    G4Material *bismuth = nist->FindOrBuildMaterial("G4_Bi");               
     G4Material *MgF2 = nist->FindOrBuildMaterial("G4_MAGNESIUM_FLUORIDE");
     G4Material *tungsten = nist->FindOrBuildMaterial("G4_W"); 
 
     // حجم العالم (World)
-    G4double LWorld = 80*cm;  
+    G4double LWorld = 60*cm;  
     
-    // أبعاد الهدف (مربع 6×6 سم، أي نصف العرض 3 سم، وسمك 80 ميكرومتر)
-    G4double targetX = 3.*cm;      
-    G4double targetY = 3.*cm;      
+    // أبعاد الهدف
+    G4double targetX = 3.*cm;     
+    G4double targetY = 3.*cm;     
     G4double targetZ = (80 / 2.0) *um;    
 
     // أبعاد الـ BSA 
-    G4double bsaX = 25.*cm;               
-    G4double bsaY = 25.*cm;               
+    G4double bsaX = 25.*cm;                 
+    G4double bsaY = 25.*cm;                 
     
-    G4double hzModerator = (20.0 / 2.0) * cm;  
-    G4double reflectorThickness = 20.*cm;      
-    G4double hzFastFilter = (0.6 / 2.0)* cm;
-    G4double hzGammaFilter = (3  / 2.0)*cm;     
-    G4double hzCollimator = (4 / 2.0)*cm;      
+    G4double hzModerator = (34.0 / 2.0) * cm; // السمك الثابت المعتمد للمودريتور (34 سم)
+    G4double reflectorThickness = 25.0 * cm;  // سمك العاكس الثابت
+    G4double hzFastFilter = (0.7 / 2.0) * cm;
+    G4double hzGammaFilter = (3.0 / 2.0) * cm;     
+    G4double hzCollimator = (5.0 / 2.0) * cm;      
 
     // مواصفات قناة البروتون والغلاف الرصاصي
-    G4double beamPipeRadius = 3.0 * cm;        
+    G4double beamPipeRadius = 3.0 * cm;         
     G4double pbSleeveThickness = 3.0 * cm;     
 
     // الحسابات التلقائية للمواقع على محور Z
     G4double currentZ = 0.*cm;
 
-    // 1. موقع شريحة الليثيوم (Target)
     currentZ += targetZ;
     G4ThreeVector xyzTarget(0., 0., currentZ);
 
-    // 2. موقع المهدئ (MgF2)
     currentZ += targetZ + hzModerator;
     G4ThreeVector xyzModerator(0., 0., currentZ);
 
-    // 2.5 موقع مرشح النيوترونات السريعة (النيكل)
     currentZ += hzModerator + hzFastFilter;
     G4ThreeVector xyzFastFilter(0., 0., currentZ);
 
-    // 3. موقع مصفاة غاما (البزموت)
     currentZ += hzFastFilter + hzGammaFilter;
     G4ThreeVector xyzGammaFilter(0., 0., currentZ);
 
-    // 4. موقع الموازئ (التنجستن) 
     currentZ += hzGammaFilter + hzCollimator;
     G4ThreeVector xyzCollimator(0., 0., currentZ);
 
-    // حسابات العاكس الرئيسي (بالشكل الذي اعتمدتيه ودرسِتِه)
     G4double fullBsaLength = 2.0*hzModerator + 2.0*hzFastFilter + 2.0*hzGammaFilter + 2.0*hzCollimator;
     G4double halfBsaLength = fullBsaLength / 2.0;
 
@@ -124,30 +118,30 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     worldVis->SetForceSolid(true); 
     logicWorld->SetVisAttributes(worldVis);
 
-    // بناء شريحة الليثيوم (Target) - باستخدام ^7Li النقي تماماً
+    // بناء شريحة الليثيوم (Target)
     G4Box *solidTarget = new G4Box("solidTarget", targetX, targetY, targetZ);
     logicTarget = new G4LogicalVolume(solidTarget, targetLi7, "logicTarget");
     new G4PVPlacement(0, xyzTarget, logicTarget, "physTarget", logicWorld, false, 0, true);
 
-    G4VisAttributes *targetVis = new G4VisAttributes(G4Colour(1.0, 0.5, 0.0, 0.8)); // Orange
+    G4VisAttributes *targetVis = new G4VisAttributes(G4Colour(1.0, 0.5, 0.0, 0.8));
     targetVis->SetForceSolid(true);
     logicTarget->SetVisAttributes(targetVis);
 
-    // --- بناء مرشح النيوترونات السريعة (Nickel Filter) ---
+    // بناء مرشح النيوترونات السريعة (Nickel Filter)
     G4Box *solidFastFilter = new G4Box("solidFastFilter", bsaX, bsaY, hzFastFilter);
     logicFastFilter = new G4LogicalVolume(solidFastFilter, nickel, "logicFastFilter");
     new G4PVPlacement(0, xyzFastFilter, logicFastFilter, "physFastFilter", logicWorld, false, 0, true);
 
-    G4VisAttributes *niVis = new G4VisAttributes(G4Colour(0.4, 0.8, 0.5, 0.5)); // Light green
+    G4VisAttributes *niVis = new G4VisAttributes(G4Colour(0.4, 0.8, 0.5, 0.5));
     niVis->SetForceSolid(true);
     logicFastFilter->SetVisAttributes(niVis);
 
-    // المهدئ المربع (MgF2 Box)
+    // المهدئ (MgF2 Box)
     G4Box *solidModerator = new G4Box("solidModerator", bsaX, bsaY, hzModerator);
     logicModerator = new G4LogicalVolume(solidModerator, MgF2, "logicModerator");
     new G4PVPlacement(0, xyzModerator, logicModerator, "physModerator", logicWorld, false, 0, true);
     
-    G4VisAttributes *modVis = new G4VisAttributes(G4Colour(0.2, 0.5, 1.0, 0.5)); // Blue
+    G4VisAttributes *modVis = new G4VisAttributes(G4Colour(0.2, 0.5, 1.0, 0.5));
     modVis->SetForceSolid(true);
     logicModerator->SetVisAttributes(modVis);
 
@@ -156,15 +150,15 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicGammaFilter = new G4LogicalVolume(solidGammaFilter, bismuth, "logicGammaFilter");
     new G4PVPlacement(0, xyzGammaFilter, logicGammaFilter, "physGammaFilter", logicWorld, false, 0, true);
 
-    G4VisAttributes *gammaVis = new G4VisAttributes(G4Colour(1.0, 0.6, 0.8, 0.5)); // Pink
+    G4VisAttributes *gammaVis = new G4VisAttributes(G4Colour(1.0, 0.6, 0.8, 0.5));
     gammaVis->SetForceSolid(true);
     logicGammaFilter->SetVisAttributes(gammaVis);
 
     // الموازئ المخروطي (Tungsten Collimator)
-    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX, bsaY, hzCollimator);
-    G4double Rmin1_tunnel = 0.*mm;      
+    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX + 10*cm, bsaY + 10*cm, hzCollimator);
+    G4double Rmin1_tunnel = 0.*mm;     
     G4double Rmax1_tunnel = 9.0*cm;     
-    G4double Rmin2_tunnel = 0.*mm;      
+    G4double Rmin2_tunnel = 0.*mm;     
     G4double Rmax2_tunnel = 7.0*cm;     
     
     G4Cons *solidCollimatorInnerCone = new G4Cons("solidCollimatorInnerCone", Rmin1_tunnel, Rmax1_tunnel, Rmin2_tunnel, Rmax2_tunnel, hzCollimator + 1.*mm, 0.*deg, 360.*deg);
@@ -172,13 +166,11 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicCollimator = new G4LogicalVolume(solidCollimator, tungsten, "logicCollimator");
     new G4PVPlacement(0, xyzCollimator, logicCollimator, "physCollimator", logicWorld, false, 0, true);
 
-    G4VisAttributes *collVis = new G4VisAttributes(G4Colour(1.0, 0.8, 0.1, 0.6)); // Yellow
+    G4VisAttributes *collVis = new G4VisAttributes(G4Colour(1.0, 0.8, 0.1, 0.6));
     collVis->SetForceSolid(true);
     logicCollimator->SetVisAttributes(collVis);
 
-    // =========================================================================
-    // 1. الفراغ قبل العاكس (Vacuum Beam Pipe Before Reflector) - من بداية العالم حتى بداية العاكس
-    // =========================================================================
+    // الفراغ قبل العاكس
     G4double pipeBeforeStartZ = -LWorld;
     G4double pipeBeforeEndZ = reflectorBottomZ;
     G4double pipeBeforeHalfZ = (pipeBeforeEndZ - pipeBeforeStartZ) / 2.0;
@@ -189,13 +181,11 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4LogicalVolume *logicPipeBefore = new G4LogicalVolume(solidPipeBefore, vacuum, "logicPipeBefore");
     new G4PVPlacement(0, xyzPipeBefore, logicPipeBefore, "physPipeBefore", logicWorld, false, 0, true);
 
-    G4VisAttributes *pipeBeforeVis = new G4VisAttributes(G4Colour(0.6, 0.6, 0.6, 0.6)); // Gray
+    G4VisAttributes *pipeBeforeVis = new G4VisAttributes(G4Colour(0.6, 0.6, 0.6, 0.6));
     pipeBeforeVis->SetForceSolid(true);
     logicPipeBefore->SetVisAttributes(pipeBeforeVis);
 
-    // =========================================================================
-    // 2. الفراغ داخل منطقة العاكس فقط (Vacuum Beam Pipe Inside Reflector)
-    // =========================================================================
+    // الفراغ داخل منطقة العاكس
     G4double pipeInsideStartZ = reflectorBottomZ;
     G4double pipeInsideEndZ = xyzTarget.z() - targetZ;
     G4double pipeInsideHalfZ = (pipeInsideEndZ - pipeInsideStartZ) / 2.0;
@@ -206,28 +196,24 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4LogicalVolume *logicPipeInside = new G4LogicalVolume(solidPipeInside, vacuum, "logicPipeInside");
     new G4PVPlacement(0, xyzPipeInside, logicPipeInside, "physPipeInside", logicWorld, false, 0, true);
 
-    G4VisAttributes *pipeInsideVis = new G4VisAttributes(G4Colour(0.3, 0.8, 1.0, 0.4)); // Cyan / light blue
+    G4VisAttributes *pipeInsideVis = new G4VisAttributes(G4Colour(0.3, 0.8, 1.0, 0.4));
     pipeInsideVis->SetForceSolid(true);
     logicPipeInside->SetVisAttributes(pipeInsideVis);
 
-    // =========================================================================
-    // 3. الغلاف الرصاصي (Pb Sleeve) - محصور حصرياً داخل منطقة العاكس فقط
-    // =========================================================================
+    // الغلاف الرصاصي (Pb Sleeve)
     G4Tubs *solidPbSleeve = new G4Tubs("solidPbSleeve", beamPipeRadius, beamPipeRadius + pbSleeveThickness, pipeInsideHalfZ, 0.*deg, 360.*deg);
     G4LogicalVolume *logicPbSleeve = new G4LogicalVolume(solidPbSleeve, lead, "logicPbSleeve");
     new G4PVPlacement(0, xyzPipeInside, logicPbSleeve, "physPbSleeve", logicWorld, false, 0, true);
 
-    G4VisAttributes *sleeveVis = new G4VisAttributes(G4Colour(0.3, 0.1, 0.4, 0.6)); // Dark purple
+    G4VisAttributes *sleeveVis = new G4VisAttributes(G4Colour(0.3, 0.1, 0.4, 0.6));
     sleeveVis->SetForceSolid(true);
     logicPbSleeve->SetVisAttributes(sleeveVis);
 
-    // =========================================================================
-    // 4. العاكس الرئيسي (Main Pb Reflector) ومعاملات الطرح الهندسي
-    // =========================================================================
+    // العاكس الرئيسي (Main Reflector)
     G4Box *solidOuterReflector = new G4Box("solidOuterReflector", 
-                                           bsaX + reflectorThickness, 
-                                           bsaY + reflectorThickness, 
-                                           reflectorHalfLength);
+                                         bsaX + reflectorThickness, 
+                                         bsaY + reflectorThickness, 
+                                         reflectorHalfLength);
 
     G4Box *solidInnerBsaSpace = new G4Box("solidInnerBsaSpace", bsaX, bsaY, halfBsaLength + 0.1*cm); 
     G4ThreeVector bsaSubPos(0., 0., bsaCenterZ - reflectorCenterZ);
@@ -255,11 +241,11 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicReflector = new G4LogicalVolume(solidReflector, lead, "logicReflector");
     new G4PVPlacement(0, G4ThreeVector(0., 0., reflectorCenterZ), logicReflector, "physReflector", logicWorld, false, 0, true);
 
-    G4VisAttributes *refVis = new G4VisAttributes(G4Colour(0.6, 0.2, 0.8, 0.3)); // Transparent purple
+    G4VisAttributes *refVis = new G4VisAttributes(G4Colour(0.6, 0.2, 0.8, 0.3));
     refVis->SetForceSolid(true);
     logicReflector->SetVisAttributes(refVis);
 
-    // --- 4. بناء كاشف الـ BF3 مُلتصقاً تماماً دون أي فجوة عند مخرج الموازئ ---
+    // بناء الكاشف (BF3 Detector)
     G4double detectorRadius = 7.0 * cm;  
     G4double detectorHalfLength = 1.0 * cm; 
 
@@ -271,7 +257,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     
     new G4PVPlacement(0, xyzDetector, logicDetector, "physDetector", logicWorld, false, 0, true);
 
-    G4VisAttributes *detVis = new G4VisAttributes(G4Colour(0.1, 0.8, 0.3, 0.5)); // Green
+    G4VisAttributes *detVis = new G4VisAttributes(G4Colour(0.1, 0.8, 0.3, 0.5));
     detVis->SetForceSolid(true);
     logicDetector->SetVisAttributes(detVis);
     
@@ -301,12 +287,12 @@ void MyDetectorConstruction::ConstructSDandField()
     MySensitiveDetector *bsaSensitiveDetector = new MySensitiveDetector("BsaSD");
     sdMan->AddNewDetector(bsaSensitiveDetector);
 
-    if(logicTarget)      logicTarget->SetSensitiveDetector(bsaSensitiveDetector);
-    if(logicFastFilter)  logicFastFilter->SetSensitiveDetector(bsaSensitiveDetector);
-    if(logicModerator)   logicModerator->SetSensitiveDetector(bsaSensitiveDetector);
+    if(logicTarget)     logicTarget->SetSensitiveDetector(bsaSensitiveDetector);
+    if(logicFastFilter) logicFastFilter->SetSensitiveDetector(bsaSensitiveDetector);
+    if(logicModerator)  logicModerator->SetSensitiveDetector(bsaSensitiveDetector);
     if(logicGammaFilter) logicGammaFilter->SetSensitiveDetector(bsaSensitiveDetector);
-    if(logicCollimator)  logicCollimator->SetSensitiveDetector(bsaSensitiveDetector);
-    if(logicReflector)   logicReflector->SetSensitiveDetector(bsaSensitiveDetector);
+    if(logicCollimator) logicCollimator->SetSensitiveDetector(bsaSensitiveDetector);
+    if(logicReflector)  logicReflector->SetSensitiveDetector(bsaSensitiveDetector);
 
     G4MultiFunctionalDetector* detectorScorer = new G4MultiFunctionalDetector("DetectorScorer");
     sdMan->AddNewDetector(detectorScorer);
