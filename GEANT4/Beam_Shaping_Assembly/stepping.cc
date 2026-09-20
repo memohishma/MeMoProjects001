@@ -39,7 +39,6 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
 
         if (particleName == "neutron") 
         {
-            // 1. Target -> Moderator
             if (volumeFrom == "physTarget" && volumeTo == "physModerator") 
             {
                 fRunAction->nTarget++;
@@ -48,7 +47,6 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                 man->FillNtupleDColumn(4, 2, weight);
                 man->AddNtupleRow(4);
             }
-            // 2. Moderator -> FastFilter
             else if (volumeFrom == "physModerator" && volumeTo == "physFastFilter") 
             {
                 fRunAction->nModerator++;
@@ -57,7 +55,6 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                 man->FillNtupleDColumn(5, 2, weight);
                 man->AddNtupleRow(5);
             }
-            // 3. FastFilter -> GammaFilter
             else if (volumeFrom == "physFastFilter" && volumeTo == "physGammaFilter") 
             {
                 fRunAction->nFastFilter++;
@@ -66,7 +63,6 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                 man->FillNtupleDColumn(6, 2, weight);
                 man->AddNtupleRow(6);
             }
-            // 4. GammaFilter -> Collimator
             else if (volumeFrom == "physGammaFilter" && volumeTo == "physCollimator") 
             {
                 fRunAction->nGammaFilter++;
@@ -77,7 +73,7 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
             }
         }
 
-        // 5. الوصول للكاشف النهائي عند مخرج الـ BSA
+        // الوصول للكاشف النهائي عند مخرج الـ BSA
         if (volumeTo == "physDetector")
         {
             G4ThreeVector momentumDir = track->GetMomentumDirection();
@@ -85,29 +81,37 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
 
             if (cosTheta > 0.0) 
             {
-                G4double fluxWeight = weight / cosTheta;
+                G4double absCosTheta = std::abs(cosTheta);
+                G4double fluxWeight = weight / absCosTheta;
+                G4double currentWeight = weight; // No cosine correction
 
                 if (particleName == "neutron") 
                 {
                     fRunAction->nDetector++;
 
+                    // --- 1. تجميع حسابات التيار (Surface Current / No Cosine) ---
+                    if (energy_eV < 0.5) {
+                        fRunAction->nThermalCurrentCount += currentWeight;
+                    }
+                    else if (energy_eV >= 0.5 && energy_eV <= 10000.0) {
+                        fRunAction->nEpithermalCurrent += currentWeight;            
+                    }
+                    else if (energy_eV > 10000.0) {
+                        fRunAction->nFastCurrent += currentWeight;
+                    }
+
+                    // --- 2. تجميع حسابات الفيض (Surface Flux / Cosine Corrected) ---
                     if (energy_eV < 0.5) {
                         fRunAction->nThermalFluxCount += fluxWeight;
                     }
                     else if (energy_eV >= 0.5 && energy_eV <= 10000.0) {
-                        fRunAction->nEpithermal += fluxWeight;            
-                        fRunAction->nCurrentEpithermal += weight;            
+                        fRunAction->nEpithermalFlux += fluxWeight;            
                     }
                     else if (energy_eV > 10000.0) {
-                        fRunAction->nFast += fluxWeight;
+                        fRunAction->nFastFlux += fluxWeight;
 
-                        // حساب كيرما النيوترونات السريعة
-              // ICRU Report 63, Table C.3
-              // Total neutron kerma coefficients for AIR
-              // Original unit: fGy m^2
-              // Converted unit: Gy cm^2 = value * 1e-11
-
-	        static const std::vector<G4double> e_n = {
+                        // جداول كيرما النيوترونات السريعة (ICRU 63)
+                       static const std::vector<G4double> e_n = {
     0.011, 0.020, 0.036, 0.063, 0.082, 0.086, 0.090, 0.094, 0.098, 0.105,
     0.115, 0.125, 0.135, 0.145, 0.155, 0.165, 0.175, 0.185, 0.195, 0.210,
     0.230, 0.250, 0.270, 0.290, 0.310, 0.330, 0.350, 0.370, 0.390, 0.420,
@@ -140,8 +144,8 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                                 }
                             }
                         }
-                        // [تعديل هام]: تم استخدام fluxWeight بدلاً من weight لضمان الاتساق
-                        fRunAction->dFastAccumulated += fastKermaFactor * fluxWeight;
+                        fRunAction->dFastFluxAccumulated += fastKermaFactor * fluxWeight;
+                        fRunAction->dFastCurrentAccumulated += fastKermaFactor * currentWeight;
                     }
 
                     // Ntuple 1: Detector Neutrons
@@ -164,16 +168,11 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                 }
                 else if (particleName == "gamma") 
                 {
-                    fRunAction->nGamma += fluxWeight;    
-                    
-    
-
-                 // ICRU Report 57, Table A.1 — Conversion coefficients for air kerma per unit fluence of monoenergetic photons free-in-air
-                 // Quantity: K_a / Phi
-                 // Original unit: pGy cm^2
-                 // Converted unit: Gy cm^2 = value * 1e-12
-
-               static const std::vector<G4double> e_g = {
+                    fRunAction->nGammaFlux += fluxWeight;
+                    fRunAction->nGammaCurrent += currentWeight;   
+                   
+                    // ICRU Report 57 لأشعة غاما
+                     static const std::vector<G4double> e_g = {
     0.010, 0.015, 0.020, 0.030, 0.040, 0.050, 0.060, 0.080, 0.100, 0.150,
     0.200, 0.300, 0.400, 0.500, 0.600, 0.800, 1.000, 1.500, 2.000, 3.000,
     4.000, 5.000, 6.000, 8.000, 10.000};
@@ -182,6 +181,7 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
     7.43e-12, 3.12e-12, 1.68e-12, 7.21e-13, 4.29e-13, 3.23e-13, 2.89e-13, 3.07e-13, 3.71e-13, 5.99e-13,
     8.56e-13, 1.38e-12, 1.89e-12, 2.38e-12, 2.84e-12, 3.69e-12, 4.47e-12, 6.14e-12, 7.55e-12, 9.96e-12,
     1.21e-11, 1.41e-11, 1.61e-11, 2.01e-11, 2.40e-11};
+                    
                     
                     G4double gammaKermaFactor = 0.0;
                     if (energy_MeV <= e_g.front()) { gammaKermaFactor = k_g.front(); } 
@@ -196,8 +196,8 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
                         }
                     }
                     
-                    // [تعديل هام]: استخدام fluxWeight لتجميع كيرما أشعة غاما بشكل متسق مع الفلُكس
-                    fRunAction->dGammaAccumulated += gammaKermaFactor * fluxWeight;
+                    fRunAction->dGammaFluxAccumulated += gammaKermaFactor * fluxWeight;
+                    fRunAction->dGammaCurrentAccumulated += gammaKermaFactor * currentWeight;
 
                     // Ntuple 2: Gamma Output
                     man->FillNtupleIColumn(2, 0, eventID);
