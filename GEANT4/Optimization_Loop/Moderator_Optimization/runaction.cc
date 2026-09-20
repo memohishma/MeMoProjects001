@@ -191,7 +191,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4cout << "Gamma Contamination Current      : " << curGamma      << " photons/cm^2.primary" << G4endl;
         G4cout << "=====================================================" << G4endl;
 
-        G4double beamCurrent = 30.0e-3; 
+        G4double beamCurrent = 20.0e-3; 
         G4double protonCharge = 1.602176634e-19; 
         G4double protonsPerSecond = beamCurrent / protonCharge; 
 
@@ -217,8 +217,9 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4cout << "-----------------------------------------------------" << G4endl;
         G4cout << "Real Gamma Contamination Current: " << realCurGamma      << " photons/cm^2.s" << G4endl;
         G4cout << "=====================================================" << G4endl;
-
-        G4double ratioThermalEpithermal = (masterEpithermalCurrent > 0.0) ? (realCurThermal / realCurEpithermal) : 0.0;
+        
+       // حساب النسبة المقلوبة للتيار: Epithermal إلى Thermal (المستهدف > 20)
+        G4double ratioEpithermalThermal = (realCurThermal > 0.0) ? (realCurEpithermal / realCurThermal) : 0.0;
         
         // الجرعات تعتمد على التيار
         G4double doseFastPerEpithermal  = (masterEpithermalCurrent > 0.0) ? (dFastCurrentAccumulated.GetValue() / masterEpithermalCurrent) : 0.0; 
@@ -231,49 +232,75 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         // الاتجاهية (J / Phi_epi)
         G4double directionality = (masterEpithermalFlux > 0.0) ? (masterEpithermalCurrent / masterEpithermalFlux) : 0.0;
 
+        // =====================================================
+        // 1. طباعة مقاييس التيار (Current Metrics)
+        // =====================================================
         G4cout << G4endl;
         G4cout << "=====================================================" << G4endl;
-        G4cout << "    IAEA BNCT BEAM QUALITY RECOMMENDATIONS METRIC (CURRENT)" << G4endl;
+        G4cout << "     BEAM PERFORMANCE & DESIGN METRICS (CURRENT)     " << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << std::defaultfloat; 
         
-        G4cout << "1. Epithermal Current (IAEA Target: > 5 e+8 n/cm^2.s) -> Value: " << realCurEpithermal << G4endl;
+        G4cout << "1. Epithermal Current Value             -> Value: " << realCurEpithermal << G4endl;
         
         if (realCurFast > 0.0)
         {
             G4double ratioEpithermalFast = realCurEpithermal / realCurFast;
-            G4cout << "2. J_epithermal / J_fast         (IAEA Target: Recommended)-> Value: " << ratioEpithermalFast << G4endl;
-        }
-        else
-        {
-            G4cout << "2. J_epithermal / J_fast         (IAEA Target: Recommended)-> Value: undefined (J_fast = 0)" << G4endl;
+            // G4cout << "2. J_epithermal / J_fast          -> Value: " << ratioEpithermalFast << G4endl;
         }
 
-        G4cout << "3. J_thermal / J_epithermal      (IAEA Target: < 0.05)    -> Value: " << ratioThermalEpithermal << G4endl;
+        G4cout << "3. J_epithermal / J_thermal (Target:>20)-> Value: " << ratioEpithermalThermal << G4endl;
         
         G4cout << std::scientific;
-        G4cout << "4. D_fast / J_epithermal    (IAEA Target: < 7e-13)     -> Value: " << doseFastPerEpithermal  << " Gy.cm^2" << G4endl;
-        G4cout << "5. D_gamma / J_epithermal   (IAEA Target: < 2e-13)     -> Value: " << doseGammaPerEpithermal << " Gy.cm^2" << G4endl;
+        G4cout << "4. D_fast / J_epithermal                -> Value: " << doseFastPerEpithermal  << " Gy.cm^2" << G4endl;
+        G4cout << "5. D_gamma / J_epithermal               -> Value: " << doseGammaPerEpithermal << " Gy.cm^2" << G4endl;
         
-        G4cout << std::defaultfloat;
-        G4cout << "6. Beam Directionality (J / Phi_epi) (IAEA Target: > 0.7)-> Value: " << directionality << G4endl;
+     
+        // =====================================================
+        // 2. طباعة مقاييس الفيض الحقيقي مع تصحيح الزاوية (Cosine-Corrected Flux Metrics)
+        // =====================================================
+        G4double ratioFluxEpithermalThermal = (realFluxThermal > 0.0) ? (realFluxEpithermal / realFluxThermal) : 0.0;
+
+        G4cout << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "      BEAM PERFORMANCE & DESIGN METRICS (FLUX)       " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << std::defaultfloat; 
+        
+        G4cout << "1. Epithermal Flux Value                -> Value: " << realFluxEpithermal << " n/cm^2.s" << G4endl;
+        
+        if (realFluxFast > 0.0)
+        {
+            G4double ratioFluxEpiFast = realFluxEpithermal / realFluxFast;
+            // G4cout << "2. Phi_epi / Phi_fast             -> Value: " << ratioFluxEpiFast << G4endl;
+        }
+
+        G4cout << "3. Phi_epithermal / Phi_thermal (:>20)  -> Value: " << ratioFluxEpithermalThermal << G4endl;
+        
+        G4cout << std::scientific;
+        G4cout << "4. D_fast / Phi_epithermal              -> Value: " << doseFastPerPhiEpithermal  << " Gy.cm^2" << G4endl;
+        G4cout << "5. D_gamma / Phi_epithermal             -> Value: " << doseGammaPerPhiEpithermal << " Gy.cm^2" << G4endl;
+        
+          G4cout << std::defaultfloat;
+        G4cout << "6. Beam Directionality (J / Phi_epi)    -> Value: " << directionality << G4endl;
+
         G4cout << "=====================================================" << G4endl;
 
-        G4double moderatorThickness = 20; // قم بتعديلها لاحقاً إذا كانت جزءاً من حلقة (Loop)
+        G4double moderatorThickness = 20; // أو استبدالها بالقيمة المستخرجة من الجيومتري
 
         // --- 1. حفظ نتائج التيار في ملف moderator_sweep_surface_current.csv ---
         {
             std::ofstream file1("moderator_sweep_surface_current.csv", std::ios::app);
             file1.seekp(0, std::ios::end);
             if (file1.tellp() == 0) {
-                file1 << "ModeratorThickness,ThermalCurrent,EpithermalCurrent,FastCurrent,J_epi_per_J_fast,J_thermal_per_J_epi,D_fast_per_J_epi,D_gamma_per_J_epi\n";
+                file1 << "ModeratorThickness,ThermalCurrent,EpithermalCurrent,FastCurrent,J_epi_per_J_fast,J_epi_per_J_thermal,D_fast_per_J_epi,D_gamma_per_J_epi\n";
             }
             file1 << moderatorThickness << ","
                   << realCurThermal << ","
                   << realCurEpithermal << ","
                   << realCurFast << ","
                   << (realCurFast > 0.0 ? realCurEpithermal / realCurFast : 0.0) << ","
-                  << ratioThermalEpithermal << ","
+                  << ratioEpithermalThermal << ","
                   << doseFastPerEpithermal << ","
                   << doseGammaPerEpithermal << "\n";
             file1.close();
@@ -284,17 +311,16 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
             std::ofstream file2("moderator_sweep_surface_flux.csv", std::ios::app);
             file2.seekp(0, std::ios::end);
             if (file2.tellp() == 0) {
-                file2 << "ModeratorThickness,ThermalFlux,EpithermalFlux,FastFlux,Phi_epi_per_Phi_fast,Phi_thermal_per_Phi_epi,D_fast_per_Phi_epi,D_gamma_per_Phi_epi\n";
+                file2 << "ModeratorThickness,ThermalFlux,EpithermalFlux,FastFlux,Phi_epi_per_Phi_fast,Phi_epi_per_Phi_thermal,D_fast_per_Phi_epi,D_gamma_per_Phi_epi\n";
             }
             file2 << moderatorThickness << ","
                   << realFluxThermal << ","
                   << realFluxEpithermal << ","
                   << realFluxFast << ","
                   << (realFluxFast > 0.0 ? realFluxEpithermal / realFluxFast : 0.0) << ","
-                  << (realFluxEpithermal > 0.0 ? realFluxThermal / realFluxEpithermal : 0.0) << ","
+                  << (realFluxThermal > 0.0 ? realFluxEpithermal / realFluxThermal : 0.0) << ","
                   << doseFastPerPhiEpithermal << ","
                   << doseGammaPerPhiEpithermal << "\n";
             file2.close();
-        }
-    }
 }
+} }
