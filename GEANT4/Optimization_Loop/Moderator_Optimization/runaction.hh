@@ -25,6 +25,7 @@ class MyRunAction : public G4UserRunAction
         G4Accumulable<G4int> nModerator = 0;
         G4Accumulable<G4int> nCollimator = 0;
         G4Accumulable<G4int> nReflector = 0;
+        G4Accumulable<G4int> nGammaFilter = 0;
         G4Accumulable<G4int> nDetector = 0;
          
         // عدادات الكيرما المنفصلة (Flux vs Current)
