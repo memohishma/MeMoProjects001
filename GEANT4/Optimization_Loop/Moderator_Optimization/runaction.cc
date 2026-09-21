@@ -209,7 +209,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 
         G4cout << G4endl;
         G4cout << "=====================================================" << G4endl;
-        G4cout << "    REAL ABSOLUTE CURRENT AT 30 mA BEAM CURRENT (NO-COS)" << G4endl;
+        G4cout << "    REAL ABSOLUTE CURRENT AT 20 mA BEAM CURRENT (NO-COS)" << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << "Real Thermal Current            : " << realCurThermal    << " n/cm^2.s" << G4endl;
         G4cout << "Real Epithermal Current (BNCT)  : " << realCurEpithermal << " n/cm^2.s" << G4endl;
@@ -217,8 +217,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4cout << "-----------------------------------------------------" << G4endl;
         G4cout << "Real Gamma Contamination Current: " << realCurGamma      << " photons/cm^2.s" << G4endl;
         G4cout << "=====================================================" << G4endl;
-        
-       // حساب النسبة المقلوبة للتيار: Epithermal إلى Thermal (المستهدف > 20)
+        \
         G4double ratioEpithermalThermal = (realCurThermal > 0.0) ? (realCurEpithermal / realCurThermal) : 0.0;
         
         // الجرعات تعتمد على التيار
@@ -286,7 +285,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 
         G4cout << "=====================================================" << G4endl;
 
-        G4double moderatorThickness = 20; // أو استبدالها بالقيمة المستخرجة من الجيومتري
+        G4double moderatorThickness = fModeratorThickness / cm;
 
         // --- 1. حفظ نتائج التيار في ملف moderator_sweep_surface_current.csv ---
         {
