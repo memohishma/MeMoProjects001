@@ -132,13 +132,13 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double countGammaFilt  = nGammaFilter.GetValue();
         G4double numDetectorNeutrons = nDetector.GetValue();  
 
-        // 1. استخراج قيم التيار (No-Cosine)
+        // 1. استخراج قيم التيار 
         G4double masterThermalCurrent     = nThermalCurrentCount.GetValue();
         G4double masterEpithermalCurrent  = nEpithermalCurrent.GetValue();
         G4double masterFastCurrent        = nFastCurrent.GetValue();
         G4double masterGammaCurrent       = nGammaCurrent.GetValue();
 
-        // 2. استخراج قيم الفيض (Cosine-Corrected) للاستخدامات الداخلية وملف الفيض
+        // 2. استخراج قيم الفيض للاستخدامات الداخلية وملف الفيض
         G4double masterThermalFlux        = nThermalFluxCount.GetValue();
         G4double masterEpithermalFlux     = nEpithermalFlux.GetValue();
         G4double masterFastFlux           = nFastFlux.GetValue();
@@ -155,7 +155,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4cout << "=====================================================\n" << G4endl;
 
         G4cout << "\n=====================================================" << G4endl;
-        G4cout << "               🛑 DEBUG COUNTS (CURRENT) 🛑           " << G4endl;
+        G4cout << "                DEBUG COUNTS (CURRENT)            " << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << "Raw Thermal Surface-Current Sum    (< 0.5 eV)   : " << masterThermalCurrent << G4endl;
         G4cout << "Raw Epithermal Surface-Current Sum(0.5eV-10keV): " << masterEpithermalCurrent << G4endl;
@@ -181,7 +181,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double fluxGamma      = masterGammaFlux / (A_cm2 * N_p); 
 
         G4cout << "=====================================================" << G4endl;
-        G4cout << "       FINAL PARTICLE CURRENT AT BSA OUTPUT (NO-COS)   " << G4endl;
+        G4cout << "       FINAL PARTICLE CURRENT AT BSA OUTPUT    " << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << std::scientific; 
         G4cout << "Thermal Current (<0.5 eV)        : " << curThermal    << " n/cm^2.primary" << G4endl;
@@ -209,7 +209,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 
         G4cout << G4endl;
         G4cout << "=====================================================" << G4endl;
-        G4cout << "    REAL ABSOLUTE CURRENT AT 20 mA BEAM CURRENT (NO-COS)" << G4endl;
+        G4cout << "    REAL ABSOLUTE CURRENT AT 20 mA BEAM CURRENT " << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << "Real Thermal Current            : " << realCurThermal    << " n/cm^2.s" << G4endl;
         G4cout << "Real Epithermal Current (BNCT)  : " << realCurEpithermal << " n/cm^2.s" << G4endl;
