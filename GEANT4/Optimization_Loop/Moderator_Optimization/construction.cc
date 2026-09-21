@@ -76,7 +76,9 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
        << fModeratorThickness / cm
        << " cm ***\n" << G4endl;
        
-    G4double reflectorThickness = 25.*cm;
+    G4double reflectorThickness = 25.*cm; // fixed axial reflector thickness
+
+    G4double reflectorSideThickness = 10.0 * cm; // fixed lateral/vertical reflector thickness
     G4double hzFastFilter = (0.6 / 2.0)*cm;
     G4double hzGammaFilter = (3.0 / 2.0)*cm;
     G4double hzCollimator = (4.0 / 2.0)*cm;  
@@ -155,8 +157,8 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicGammaFilter->SetVisAttributes(gammaVis);
 
     G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", 
-                                         bsaX + 10 *cm, 
-                                         bsaY + 10 *cm, 
+                                         bsaX +  reflectorSideThickness, 
+                                         bsaY +  reflectorSideThickness, 
                                          hzCollimator);
     G4double Rmin1_tunnel = 0.*mm;     
     G4double Rmax1_tunnel = 9.0*cm;     
@@ -211,8 +213,8 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
   
     
    G4Box *solidOuterReflector = new G4Box("solidOuterReflector", 
-                                         bsaX + 10 *cm, 
-                                         bsaY + 10 *cm, 
+                                         bsaX +  reflectorSideThickness, 
+                                         bsaY +  reflectorSideThickness, 
                                          reflectorHalfLength);
 
     // Inner cavity of the reflector extends only up to the end of the gamma filter
