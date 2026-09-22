@@ -67,8 +67,8 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4double bsaX = 25.*cm;                 
     G4double bsaY = 25.*cm;                 
     
-    G4double hzModerator = (34.0 / 2.0) * cm; // السمك الثابت المعتمد للمودريتور (34 سم)
-    G4double reflectorThickness = 25.0 * cm;  // سمك العاكس الثابت
+    G4double hzModerator = (34.0 / 2.0) * cm;
+    G4double reflectorSideThickness = 15.0 * cm;
     G4double hzFastFilter = (0.7 / 2.0) * cm;
     G4double hzGammaFilter = (3.0 / 2.0) * cm;     
     G4double hzCollimator = (5.0 / 2.0) * cm;      
@@ -155,7 +155,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicGammaFilter->SetVisAttributes(gammaVis);
 
     // الموازئ المخروطي (Tungsten Collimator)
-    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX + 10*cm, bsaY + 10*cm, hzCollimator);
+    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX + reflectorSideThickness, bsaY + reflectorSideThickness, hzCollimator);
     G4double Rmin1_tunnel = 0.*mm;     
     G4double Rmax1_tunnel = 9.0*cm;     
     G4double Rmin2_tunnel = 0.*mm;     
@@ -211,8 +211,8 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
 
     // العاكس الرئيسي (Main Reflector)
     G4Box *solidOuterReflector = new G4Box("solidOuterReflector", 
-                                         bsaX + reflectorThickness, 
-                                         bsaY + reflectorThickness, 
+                                         bsaX + reflectorSideThickness, 
+                                         bsaY + reflectorSideThickness, 
                                          reflectorHalfLength);
 
     G4Box *solidInnerBsaSpace = new G4Box("solidInnerBsaSpace", bsaX, bsaY, halfBsaLength + 0.1*cm); 
