@@ -1,0 +1,17 @@
+/control/verbose 1
+/run/verbose 1
+
+/detector/setFastFilterThickness 0.4 cm
+/run/beamOn 500000000
+
+/detector/setFastFilterThickness 0.5 cm
+/run/beamOn 500000000
+
+/detector/setFastFilterThickness 0.6 cm
+/run/beamOn 500000000
+
+/detector/setFastFilterThickness 0.7 cm
+/run/beamOn 500000000
+
+/detector/setFastFilterThickness 0.8 cm
+/run/beamOn 500000000
