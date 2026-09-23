@@ -68,7 +68,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4double bsaX = 25.*cm;                 
     G4double bsaY = 25.*cm;                 
     
-     G4double hzModerator = (34.0 / 2.0) * cm;
+     G4double hzModerator = (35.0 / 2.0) * cm;
     
     G4cout << "\n*** CONSTRUCTING REFLECTOR STAGE: moderator half-length = "
         << hzModerator / cm
