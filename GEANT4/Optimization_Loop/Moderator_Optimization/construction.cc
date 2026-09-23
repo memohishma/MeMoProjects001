@@ -77,7 +77,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
        << " cm ***\n" << G4endl;
        
    
-    G4double reflectorSideThickness = 10.0 * cm; // fixed lateral/vertical reflector thickness
+    G4double reflectorSideThickness = 20.0 * cm; // fixed lateral/vertical reflector thickness
     G4double hzFastFilter = (0.6 / 2.0)*cm;
     G4double hzGammaFilter = (3.0 / 2.0)*cm;
     G4double hzCollimator = (4.0 / 2.0)*cm;  
