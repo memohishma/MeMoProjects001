@@ -290,9 +290,6 @@ void MyDetectorConstruction::ConstructSDandField()
     MySensitiveDetector *bsaSensitiveDetector = new MySensitiveDetector("BsaSD");
     sdMan->AddNewDetector(bsaSensitiveDetector);
     
-    // --- تفعيل الـ Biasing في نطاق الـ BSA ---
-    G4String biasingVolumeName = "physModerator"; // أو المجلد المستهدف
-    // يتم ربط الـ Biasing Operator بالمجلدات المطلوبة لمنع فقدان النيوترونات
 
     if(logicTarget)     logicTarget->SetSensitiveDetector(bsaSensitiveDetector);
     if(logicFastFilter) logicFastFilter->SetSensitiveDetector(bsaSensitiveDetector);
