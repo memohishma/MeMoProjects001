@@ -306,7 +306,3 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 }
 
 
-        G4cout << "-> Results successfully appended to summary CSV files." << G4endl;
-    }
-}
-
