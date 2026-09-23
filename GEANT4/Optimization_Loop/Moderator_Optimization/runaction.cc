@@ -292,13 +292,10 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
             std::ofstream file1("moderator_sweep_surface_current.csv", std::ios::app);
             file1.seekp(0, std::ios::end);
             if (file1.tellp() == 0) {
-                file1 << "ModeratorThickness,ThermalCurrent,EpithermalCurrent,FastCurrent,J_epi_per_J_fast,J_epi_per_J_thermal,D_fast_per_J_epi,D_gamma_per_J_epi\n";
+                file1 << "ModeratorThickness,EpithermalCurrent,J_epi_per_J_thermal,D_fast_per_J_epi,D_gamma_per_J_epi\n";
             }
             file1 << moderatorThickness << ","
-                  << realCurThermal << ","
                   << realCurEpithermal << ","
-                  << realCurFast << ","
-                  << (realCurFast > 0.0 ? realCurEpithermal / realCurFast : 0.0) << ","
                   << ratioEpithermalThermal << ","
                   << doseFastPerEpithermal << ","
                   << doseGammaPerEpithermal << "\n";
@@ -310,16 +307,14 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
             std::ofstream file2("moderator_sweep_surface_flux.csv", std::ios::app);
             file2.seekp(0, std::ios::end);
             if (file2.tellp() == 0) {
-                file2 << "ModeratorThickness,ThermalFlux,EpithermalFlux,FastFlux,Phi_epi_per_Phi_fast,Phi_epi_per_Phi_thermal,D_fast_per_Phi_epi,D_gamma_per_Phi_epi\n";
+                file2 << "ModeratorThickness,EpithermalFlux,Phi_epi_per_Phi_thermal,D_fast_per_Phi_epi,D_gamma_per_Phi_epi\n";
             }
             file2 << moderatorThickness << ","
-                  << realFluxThermal << ","
                   << realFluxEpithermal << ","
-                  << realFluxFast << ","
-                  << (realFluxFast > 0.0 ? realFluxEpithermal / realFluxFast : 0.0) << ","
                   << (realFluxThermal > 0.0 ? realFluxEpithermal / realFluxThermal : 0.0) << ","
                   << doseFastPerPhiEpithermal << ","
-                  << doseGammaPerPhiEpithermal << "\n";
+                  << doseGammaPerPhiEpithermal << ","
+                  << directionality << "\n";
             file2.close();
 }
 } }
