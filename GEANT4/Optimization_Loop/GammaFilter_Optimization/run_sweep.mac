@@ -1,0 +1,17 @@
+/control/verbose 1
+/run/verbose 1
+
+/detector/setGammaFilterThickness 1.0 cm
+/run/beamOn 500000000
+
+/detector/setGammaFilterThickness 2.0 cm
+/run/beamOn 500000000
+
+/detector/setGammaFilterThickness 3.0 cm
+/run/beamOn 500000000
+
+/detector/setGammaFilterThickness 4.0 cm
+/run/beamOn 500000000
+
+/detector/setGammaFilterThickness 5.0 cm
+/run/beamOn 500000000
