@@ -18,7 +18,7 @@ MyRunAction::MyRunAction()
     man->SetDefaultFileType("csv");
     man->SetNtupleMerging(true);
 
-    // Ntuple 0: Target 
+    // Ntuple 0: Target
     man->CreateNtuple("Target", "Target"); 
     man->CreateNtupleIColumn("fEvent"); 
     man->CreateNtupleDColumn("PreStepEnergy_keV"); 
@@ -30,22 +30,22 @@ MyRunAction::MyRunAction()
 
     // Ntuple 1: Detector (BSA_Output_Neutrons) -> ID = 1
     man->CreateNtuple("Detector", "BSA_Output_Neutrons"); 
-    man->CreateNtupleIColumn("fEvent");                     
+    man->CreateNtupleIColumn("fEvent");                         
     man->CreateNtupleDColumn("Energy_eV");            
-    man->CreateNtupleDColumn("CosTheta");             
-    man->CreateNtupleDColumn("fX_cm");                    
-    man->CreateNtupleDColumn("fY_cm");                    
-    man->CreateNtupleDColumn("R_cm");                     
-    man->CreateNtupleDColumn("FluxWeight");           
+    man->CreateNtupleDColumn("CosTheta");              
+    man->CreateNtupleDColumn("fX_cm");                     
+    man->CreateNtupleDColumn("fY_cm");                     
+    man->CreateNtupleDColumn("R_cm");                      
+    man->CreateNtupleDColumn("FluxWeight");            
     man->FinishNtuple(1); 
 
     // Ntuple 2: GammaOutput -> ID = 2
     man->CreateNtuple("GammaOutput", "BSA_Output_Gamma");
-    man->CreateNtupleIColumn("fEvent");                     
-    man->CreateNtupleDColumn("Energy_MeV");           
-    man->CreateNtupleDColumn("fX_cm");                    
-    man->CreateNtupleDColumn("fY_cm");                    
-    man->CreateNtupleDColumn("FluxWeight");           
+    man->CreateNtupleIColumn("fEvent");                         
+    man->CreateNtupleDColumn("Energy_MeV");            
+    man->CreateNtupleDColumn("fX_cm");                     
+    man->CreateNtupleDColumn("fY_cm");                     
+    man->CreateNtupleDColumn("FluxWeight");            
     man->FinishNtuple(2);
 
     // Ntuple 3: TargetInterface -> ID = 3
@@ -110,20 +110,11 @@ MyRunAction::~MyRunAction()
 
 void MyRunAction::BeginOfRunAction(const G4Run*)
 {
-    G4AccumulableManager* accumulableManager = G4AccumulableManager::Instance();
+ G4AccumulableManager* accumulableManager = G4AccumulableManager::Instance();
     accumulableManager->Reset();
 
-    // Get current reflector thickness to create unique file names per loop iteration
-    auto detectorConstruction = static_cast<const MyDetectorConstruction*>(
-        G4RunManager::GetRunManager()->GetUserDetectorConstruction()
-    );
-    G4double reflectorThick_cm = detectorConstruction ? (detectorConstruction->GetReflectorThickness() / CLHEP::cm) : 0.0;
-
     G4AnalysisManager* man = G4AnalysisManager::Instance();
-    
-    std::ostringstream fileNameStream;
-    fileNameStream << "output_reflector_" << (int)reflectorThick_cm << "cm";
-    man->OpenFile(fileNameStream.str());
+    man->OpenFile("output.root");
 }
 
 void MyRunAction::EndOfRunAction(const G4Run* aRun)
@@ -133,6 +124,8 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
     man->CloseFile();
 
     G4AccumulableManager::Instance()->Merge();
+
+
 
     if (G4Threading::IsMasterThread()) 
     {
@@ -167,9 +160,9 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4cout << "\n=====================================================" << G4endl;
         G4cout << "                DEBUG COUNTS (CURRENT)               " << G4endl;
         G4cout << "=====================================================" << G4endl;
-        G4cout << "Raw Thermal Surface-Current Sum    (< 0.5 eV)   : " << masterThermalCurrent << G4endl;
+        G4cout << "Raw Thermal Surface-Current Sum    (< 0.5 eV)    : " << masterThermalCurrent << G4endl;
         G4cout << "Raw Epithermal Surface-Current Sum(0.5eV-10keV): " << masterEpithermalCurrent << G4endl;
-        G4cout << "Raw Fast Surface-Current Sum       (> 10 keV)   : " << masterFastCurrent << G4endl;
+        G4cout << "Raw Fast Surface-Current Sum       (> 10 keV)    : " << masterFastCurrent << G4endl;
         G4cout << "Raw Gamma Surface-Current Sum      (At Boundary): " << masterGammaCurrent << G4endl;
         G4cout << "Raw Detector Crossing Count                     : " << numDetectorNeutrons << G4endl;
         G4cout << "=====================================================\n" << G4endl;
@@ -189,7 +182,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double fluxGamma      = masterGammaFlux / (A_cm2 * N_p); 
 
         G4cout << "=====================================================" << G4endl;
-        G4cout << "        FINAL PARTICLE CURRENT AT BSA OUTPUT         " << G4endl;
+        G4cout << "         FINAL PARTICLE CURRENT AT BSA OUTPUT        " << G4endl;
         G4cout << "=====================================================" << G4endl;
         G4cout << std::scientific; 
         G4cout << "Thermal Current (<0.5 eV)        : " << curThermal    << " n/cm^2.primary" << G4endl;
@@ -297,7 +290,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
             std::ofstream file2("reflector_sweep_surface_flux.csv", std::ios::app);
             file2.seekp(0, std::ios::end);
             if (file2.tellp() == 0) {
-                file2 << "ReflectorThickness_cm,EpithermalFlux,Phi_epi_per_Phi_thermal,D_fast_per_Phi_epi,D_gamma_per_Phi_epi\n";
+                file2 << "ReflectorThickness_cm,EpithermalFlux,Phi_epi_per_Phi_thermal,D_fast_per_Phi_epi,D_gamma_per_Phi_epi,Directionality\n";
             }
             file2 << reflectorThick_cm << ","
                   << realFluxEpithermal << ","
@@ -307,6 +300,11 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
                   << directionality << "\n";
             file2.close();
         }
+
+        G4cout << "-> Results successfully saved for Reflector Thickness = " << reflectorThick_cm << " cm." << G4endl;
+    }
+}
+
 
         G4cout << "-> Results successfully appended to summary CSV files." << G4endl;
     }
