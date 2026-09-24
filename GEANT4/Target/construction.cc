@@ -1,4 +1,3 @@
-
 //lITHIUM TARGET ONLY
 #include "construction.hh"
 #include "G4VisAttributes.hh"
@@ -22,7 +21,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4double LWorld = 20*cm;
     G4double targetX = 6.*cm;     // نصف الطول
     G4double targetY = 6.*cm;     // نصف العرض
-    G4double targetZ = (80 / 2.0) *um;    // نصف السُمك (الكلي 150 ميكرومتر)
+    G4double targetZ = (80 / 2.0) *um;     // نصف السُمك (الكلي 150 ميكرومتر)
 
     G4ThreeVector xyzTarget(0., 0., targetZ);
     G4ThreeVector xyzDetector(0., 0., 6.1*cm);
@@ -32,21 +31,21 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4LogicalVolume *logicWorld = new G4LogicalVolume(solidWorld, vacuum, "logicWorld");
     G4VPhysicalVolume *physWorld = new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), logicWorld, "physWorld", 0, false, 0, true);
 
-    // Target Volume & Visualization (Yellow-Orange)
+    // Target Volume & Visualization (Yellow-Orange, Transparent)
     G4Box *solidTarget = new G4Box("solidTarget", targetX, targetY, targetZ);
     logicTarget = new G4LogicalVolume(solidTarget, Li, "logicTarget");
     
-    G4VisAttributes *targetVis = new G4VisAttributes(G4Colour(1.0, 0.6, 0.0)); // Yellow-Orange
+    G4VisAttributes *targetVis = new G4VisAttributes(G4Colour(1.0, 0.6, 0.0, 0.4)); // 0.4 opacity for transparency
     targetVis->SetForceSolid(true);
     logicTarget->SetVisAttributes(targetVis);
 
     new G4PVPlacement(0, xyzTarget, logicTarget, "physTarget", logicWorld, false, 0, true);
 
-    // Detector Volume & Visualization (Green)
+    // Detector Volume & Visualization (Green, Transparent)
     G4Tubs *solidBF3Detector = new G4Tubs("solidBF3Detector", 0.*mm, 6*cm, 6.*cm, 0.*deg, 360.*deg);
     logicDetector = new G4LogicalVolume(solidBF3Detector, aluminum, "LogicDetector");
     
-    G4VisAttributes *detectorVis = new G4VisAttributes(G4Colour::Green());
+    G4VisAttributes *detectorVis = new G4VisAttributes(G4Colour(0.0, 1.0, 0.0, 0.4)); // Green with 0.4 opacity
     detectorVis->SetForceSolid(true);
     logicDetector->SetVisAttributes(detectorVis);
 
