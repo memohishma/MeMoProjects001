@@ -1,0 +1,17 @@
+/control/verbose 1
+/run/verbose 1
+
+/detector/setCollimatorThickness 3.0 cm
+/run/beamOn 500000000
+
+/detector/setCollimatorThickness 4.0 cm
+/run/beamOn 500000000
+
+/detector/setCollimatorThickness 5.0 cm
+/run/beamOn 500000000
+
+/detector/setCollimatorThickness 6.0 cm
+/run/beamOn 500000000
+
+/detector/setCollimatorThickness 7.0 cm
+/run/beamOn 500000000
