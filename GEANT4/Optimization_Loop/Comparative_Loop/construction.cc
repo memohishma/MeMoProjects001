@@ -2,8 +2,8 @@
 #include "messenger.hh"
 #include "G4PVPlacement.hh"  
 #include "G4SubtractionSolid.hh" 
-#include "G4Cons.hh"             
-#include "G4Tubs.hh"             
+#include "G4Cons.hh"               
+#include "G4Tubs.hh"               
 #include "G4VisAttributes.hh"    
 #include "G4Colour.hh"           
 #include "G4SDManager.hh" 
@@ -19,8 +19,6 @@
 #include "G4Element.hh"
 #include "G4Material.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
-
-
 
 MyDetectorConstruction::MyDetectorConstruction()
 : logicTarget(nullptr), logicModerator(nullptr), logicFastFilter(nullptr), logicGammaFilter(nullptr),  
@@ -61,27 +59,35 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
 
     G4Material *nickel = nist->FindOrBuildMaterial("G4_Ni");  
     G4Material *lead = nist->FindOrBuildMaterial("G4_Pb");                 
-    G4Material *bismuth = nist->FindOrBuildMaterial("G4_Bi");              
+    G4Material *bismuth = nist->FindOrBuildMaterial("G4_Bi");                
     G4Material *MgF2 = nist->FindOrBuildMaterial("G4_MAGNESIUM_FLUORIDE");
     G4Material *tungsten = nist->FindOrBuildMaterial("G4_W"); 
 
-    G4double LWorld = 1000*cm;  
+    G4double LWorld = 100*cm;  
     
     G4double targetX = 3.*cm;     
     G4double targetY = 3.*cm;     
     G4double targetZ = (80 / 2.0) *um;    
 
-    G4double bsaX = 25.*cm;                
-    G4double bsaY = 25.*cm;                
-    
+    G4double bsaX = 25.*cm;                  
+    G4double bsaY = 25.*cm;                  
 
-   G4double hzModerator = fModeratorThickness / 2.0;
-   G4double hzFastFilter = fFastFilterThickness / 2.0;
-   G4double hzGammaFilter = fGammaFilterThickness / 2.0;
-   G4double hzCollimator = fCollimatorLength / 2.0;
-   G4double reflectorThickness = fReflectorThickness;
+    // حساب أنصاف الأبعاد للمكونات بناءً على المتغيرات القابلة للتعديل
+    G4double hzModerator = fModeratorThickness / 2.0;
+    G4double hzFastFilter = fFastFilterThickness / 2.0;
+    G4double hzGammaFilter = fGammaFilterThickness / 2.0;
+    G4double hzCollimator = fCollimatorLength / 2.0;
+    G4double reflectorThickness = fReflectorThickness;
     
-    G4double beamPipeRadius = 3.0 * cm;         
+    G4cout << "\n*** CONSTRUCTING COMPARATIVE SYSTEM ***\n"
+           << " - Moderator thickness: " << fModeratorThickness / cm << " cm\n"
+           << " - Fast Filter thickness: " << fFastFilterThickness / cm << " cm\n"
+           << " - Gamma Filter thickness: " << fGammaFilterThickness / cm << " cm\n"
+           << " - Collimator length: " << fCollimatorLength / cm << " cm\n"
+           << " - Reflector thickness: " << fReflectorThickness / cm << " cm\n"
+           << G4endl;
+    
+    G4double beamPipeRadius = 3.0 * cm;          
     G4double pbSleeveThickness = 3.0 * cm;     
 
     G4double currentZ = 0.*cm;
@@ -150,7 +156,6 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4Box *solidGammaFilter = new G4Box("solidGammaFilter", bsaX, bsaY, hzGammaFilter);
     logicGammaFilter = new G4LogicalVolume(solidGammaFilter, bismuth, "logicGammaFilter");
     new G4PVPlacement(0, xyzGammaFilter, logicGammaFilter, "physGammaFilter", logicWorld, false, 0, true);
-
 
     G4VisAttributes *gammaVis = new G4VisAttributes(G4Colour(1.0, 0.6, 0.8, 0.5));
     gammaVis->SetForceSolid(true);
@@ -302,6 +307,7 @@ void MyDetectorConstruction::ConstructSDandField()
         logicDetector->SetSensitiveDetector(detectorScorer);
     }
 }
+
 void MyDetectorConstruction::SetModeratorThickness(G4double val)
 {
     fModeratorThickness = val;
