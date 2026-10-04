@@ -23,15 +23,14 @@ class MyRunAction : public G4UserRunAction
         virtual void EndOfRunAction(const G4Run*);
         
         void SetDetectorConstruction(MyDetectorConstruction* det) { fDetector = det; }
-
-    // Counter Accumulables
-    G4Accumulable<G4double> nTarget = 0;
-    G4Accumulable<G4double> nModerator = 0;
-    G4Accumulable<G4double> nGammaFilter = 0; 
-    G4Accumulable<G4double> nFastFilter = 0;
-    G4Accumulable<G4double> nCollimator = 0;
-    G4Accumulable<G4double> nReflector = 0;
-    G4Accumulable<G4double> nDetector = 0;
+    
+    G4Accumulable<G4int> nTarget = 0;
+    G4Accumulable<G4int> nModerator = 0;
+    G4Accumulable<G4int> nGammaFilter = 0;
+    G4Accumulable<G4int> nFastFilter = 0;
+    G4Accumulable<G4int> nCollimator = 0;
+    G4Accumulable<G4int> nReflector = 0;
+    G4Accumulable<G4int> nDetector = 0;
      
     // Dose Accumulables
     G4Accumulable<G4double> dFastAccumulated = 0;
@@ -41,7 +40,7 @@ class MyRunAction : public G4UserRunAction
     G4Accumulable<G4double> dGammaFluxAccumulated = 0;
     G4Accumulable<G4double> dGammaCurrentAccumulated = 0;
     
-    G4Accumulable<G4double> nNeutronsFromTarget = 0;
+    G4Accumulable<G4int> nNeutronsFromTarget = 0;
 
     // Flux Accumulables
     G4Accumulable<G4double> nThermalFluxCount = 0; 
