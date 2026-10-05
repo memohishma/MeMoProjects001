@@ -2,10 +2,10 @@
 #include "messenger.hh"
 #include "G4PVPlacement.hh"  
 #include "G4SubtractionSolid.hh" 
-#include "G4Cons.hh"               
-#include "G4Tubs.hh"               
+#include "G4Cons.hh"                
+#include "G4Tubs.hh"                
 #include "G4VisAttributes.hh"    
-#include "G4Colour.hh"           
+#include "G4Colour.hh"            
 #include "G4SDManager.hh" 
 #include "G4UserLimits.hh"
 #include "G4MultiFunctionalDetector.hh"
@@ -23,11 +23,11 @@
 MyDetectorConstruction::MyDetectorConstruction()
 : logicTarget(nullptr), logicModerator(nullptr), logicFastFilter(nullptr), logicGammaFilter(nullptr),  
   logicCollimator(nullptr), logicReflector(nullptr), logicDetector(nullptr),
-  fModeratorThickness(32.0 * cm),
+  fModeratorThickness(15.0 * cm),
   fReflectorThickness(20.0 * cm),
-  fFastFilterThickness(0.4 * cm),
-  fGammaFilterThickness(2.5 * cm),
-  fCollimatorLength(3.0 * cm)
+  fFastFilterThickness(0.6 * cm),
+  fGammaFilterThickness(3.0 * cm),
+  fCollimatorLength(4.0 * cm)
 {
     fMessenger = new MyDetectorMessenger(this);
 }
@@ -63,21 +63,21 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4Material *MgF2 = nist->FindOrBuildMaterial("G4_MAGNESIUM_FLUORIDE");
     G4Material *tungsten = nist->FindOrBuildMaterial("G4_W"); 
 
-    G4double LWorld = 100*cm;  
+    G4double LWorld = 60*cm;  
     
     G4double targetX = 3.*cm;     
     G4double targetY = 3.*cm;     
     G4double targetZ = (80 / 2.0) *um;    
 
-    G4double bsaX = 25.*cm;                  
-    G4double bsaY = 25.*cm;                  
+    G4double bsaX = 25.*cm;                 
+    G4double bsaY = 25.*cm;                 
 
     // حساب أنصاف الأبعاد للمكونات بناءً على المتغيرات القابلة للتعديل
     G4double hzModerator = fModeratorThickness / 2.0;
     G4double hzFastFilter = fFastFilterThickness / 2.0;
     G4double hzGammaFilter = fGammaFilterThickness / 2.0;
     G4double hzCollimator = fCollimatorLength / 2.0;
-    G4double reflectorThickness = fReflectorThickness;
+    G4double reflectorSideThickness = fReflectorThickness;
     
     G4cout << "\n*** CONSTRUCTING COMPARATIVE SYSTEM ***\n"
            << " - Moderator thickness: " << fModeratorThickness / cm << " cm\n"
@@ -114,9 +114,8 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     G4double bsaEndZ   = xyzCollimator.z() + hzCollimator;
     G4double bsaCenterZ = 0.5 * (bsaStartZ + bsaEndZ);
 
-    G4double reflectorExtra = 1.0 * cm;
     G4double reflectorBottomZ = (xyzTarget.z() - targetZ) - 20.0 * cm; 
-    G4double reflectorTopZ    = bsaEndZ + reflectorExtra;
+    G4double reflectorTopZ    = xyzGammaFilter.z() + hzGammaFilter;
 
     G4double reflectorHalfLength = 0.5 * (reflectorTopZ - reflectorBottomZ);
     G4double reflectorCenterZ    = 0.5 * (reflectorTopZ + reflectorBottomZ);
@@ -161,7 +160,10 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     gammaVis->SetForceSolid(true);
     logicGammaFilter->SetVisAttributes(gammaVis);
 
-    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", bsaX, bsaY, hzCollimator);
+    G4Box *solidCollimatorOuterBox = new G4Box("solidCollimatorOuterBox", 
+                                               bsaX + reflectorSideThickness, 
+                                               bsaY + reflectorSideThickness, 
+                                               hzCollimator);
     G4double Rmin1_tunnel = 0.*mm;     
     G4double Rmax1_tunnel = 9.0*cm;     
     G4double Rmin2_tunnel = 0.*mm;     
@@ -213,12 +215,17 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     logicPbSleeve->SetVisAttributes(sleeveVis);
 
     G4Box *solidOuterReflector = new G4Box("solidOuterReflector", 
-                                            bsaX + reflectorThickness, 
-                                            bsaY + reflectorThickness, 
-                                            reflectorHalfLength);
+                                        bsaX + fReflectorThickness, 
+                                        bsaY + fReflectorThickness, 
+                                        reflectorHalfLength);
 
-    G4Box *solidInnerBsaSpace = new G4Box("solidInnerBsaSpace", bsaX, bsaY, halfBsaLength + 0.1*cm); 
-    G4ThreeVector bsaSubPos(0., 0., bsaCenterZ - reflectorCenterZ);
+    G4double reflectorCavityStartZ = bsaStartZ;
+    G4double reflectorCavityEndZ    = reflectorTopZ;
+    G4double reflectorCavityHalfLength = 0.5 * (reflectorCavityEndZ - reflectorCavityStartZ);
+    G4double reflectorCavityCenterZ    = 0.5 * (reflectorCavityStartZ + reflectorCavityEndZ);
+
+    G4Box *solidInnerBsaSpace = new G4Box("solidInnerBsaSpace", bsaX, bsaY, reflectorCavityHalfLength + 0.1*cm); 
+    G4ThreeVector bsaSubPos(0., 0., reflectorCavityCenterZ - reflectorCenterZ);
 
     G4double intersectStartZ = reflectorBottomZ;
     G4double intersectEndZ = xyzTarget.z() - targetZ;
@@ -268,7 +275,7 @@ G4VPhysicalVolume *MyDetectorConstruction::Construct()
     targetRegion->SetUserLimits(stepLimit); 
 
     G4Region* bsaRegion = new G4Region("BSARegion");
-    bsaRegion->AddRootLogicalVolume(logicFastFilter);
+    bsaRegion->AddRootLogicalVolume(logicFastFilter); // (ملاحظة: تأكدي من حالة الأحرف إن وجدت BSAregion أو bsaRegion)
     bsaRegion->AddRootLogicalVolume(logicModerator);
     bsaRegion->AddRootLogicalVolume(logicGammaFilter);
     
