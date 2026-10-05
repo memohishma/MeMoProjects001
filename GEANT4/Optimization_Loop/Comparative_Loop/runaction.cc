@@ -33,10 +33,10 @@ MyRunAction::MyRunAction()
     man->CreateNtuple("Detector", "BSA_Output_Neutrons"); 
     man->CreateNtupleIColumn("fEvent");                         
     man->CreateNtupleDColumn("Energy_eV");          
-    man->CreateNtupleDColumn("CosTheta");               
-    man->CreateNtupleDColumn("fX_cm");                     
-    man->CreateNtupleDColumn("fY_cm");                     
-    man->CreateNtupleDColumn("R_cm");                      
+    man->CreateNtupleDColumn("CosTheta");                
+    man->CreateNtupleDColumn("fX_cm");                       
+    man->CreateNtupleDColumn("fY_cm");                       
+    man->CreateNtupleDColumn("R_cm");                       
     man->CreateNtupleDColumn("FluxWeight");          
     man->FinishNtuple(1); 
 
@@ -44,8 +44,8 @@ MyRunAction::MyRunAction()
     man->CreateNtuple("GammaOutput", "BSA_Output_Gamma");
     man->CreateNtupleIColumn("fEvent");                         
     man->CreateNtupleDColumn("Energy_MeV");          
-    man->CreateNtupleDColumn("fX_cm");                     
-    man->CreateNtupleDColumn("fY_cm");                     
+    man->CreateNtupleDColumn("fX_cm");                       
+    man->CreateNtupleDColumn("fY_cm");                       
     man->CreateNtupleDColumn("FluxWeight");          
     man->FinishNtuple(2);
 
@@ -128,9 +128,30 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 
     if (G4Threading::IsMasterThread()) 
     {
-        fConfigId++; // زيادة رقم التكوين تلقائياً مع كل وتشغيل وانتهاء للـ Run
+        fConfigId++; 
 
-        G4cout << "------------------- Run Complete! (Config ID: " << fConfigId << ") -------------------" << G4endl;
+       
+        auto detectorConstruction = static_cast<const MyDetectorConstruction*>(
+            G4RunManager::GetRunManager()->GetUserDetectorConstruction()
+        );
+        
+        G4double modThick   = detectorConstruction ? (detectorConstruction->GetModeratorThickness() / CLHEP::cm) : 0.0;
+        G4double refThick   = detectorConstruction ? (detectorConstruction->GetReflectorThickness() / CLHEP::cm) : 0.0;
+        G4double fastThick  = detectorConstruction ? (detectorConstruction->GetFastFilterThickness() / CLHEP::cm) : 0.0;
+        G4double gammaThick = detectorConstruction ? (detectorConstruction->GetGammaFilterThickness() / CLHEP::cm) : 0.0;
+        G4double collLength = detectorConstruction ? (detectorConstruction->GetCollimatorLength() / CLHEP::cm) : 0.0;
+
+        // طباعة رأس التكوين بتنسيق واضح
+        G4cout << "\n=====================================================" << G4endl;
+        G4cout << "       COMPARATIVE CONFIGURATION RESULTS             " << G4endl;
+        G4cout << "                 CONFIGURATION " << fConfigId << "               " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "Moderator Thickness : " << modThick   << " cm" << G4endl;
+        G4cout << "Reflector Thickness : " << refThick   << " cm" << G4endl;
+        G4cout << "Fast Filter         : " << fastThick  << " cm" << G4endl;
+        G4cout << "Gamma Filter        : " << gammaThick << " cm" << G4endl;
+        G4cout << "Collimator Length   : " << collLength << " cm" << G4endl;
+        G4cout << "=====================================================\n" << G4endl;
 
         G4double countTarget     = nTarget.GetValue();
         G4double countModerator  = nModerator.GetValue();
@@ -148,6 +169,25 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double masterFastFlux           = nFastFlux.GetValue();
         G4double masterGammaFlux          = nGammaFlux.GetValue();
 
+        G4cout << "\n=====================================================" << G4endl;
+        G4cout << "         NEUTRON COUNTS AFTER EACH COMPONENT         " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "Neutrons exiting Target        : " << countTarget << G4endl;
+        G4cout << "Neutrons exiting Moderator     : " << countModerator << G4endl;
+        G4cout << "Neutrons exiting Fast Filter   : " << countFastFilt << G4endl;
+        G4cout << "Neutrons exiting Gamma Filter  : " << countGammaFilt << G4endl;
+        G4cout << "Total Detector Crossings       : " << numDetectorNeutrons << G4endl;
+        G4cout << "=====================================================\n" << G4endl;
+
+        G4cout << "\n=====================================================" << G4endl;
+        G4cout << "                 RAW SURFACE CURRENT                 " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "Thermal Current       : " << masterThermalCurrent << G4endl;
+        G4cout << "Epithermal Current    : " << masterEpithermalCurrent << G4endl;
+        G4cout << "Fast Current          : " << masterFastCurrent << G4endl;
+        G4cout << "Gamma Current         : " << masterGammaCurrent << G4endl;
+        G4cout << "=====================================================\n" << G4endl;
+
         G4double radius = 7.0 * CLHEP::cm; 
         G4double A_cm2 = (CLHEP::pi * radius * radius) / (CLHEP::cm * CLHEP::cm);
         G4double N_p = aRun->GetNumberOfEventToBeProcessed(); 
@@ -162,7 +202,17 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double fluxFast       = masterFastFlux / (A_cm2 * N_p);
         G4double fluxGamma      = masterGammaFlux / (A_cm2 * N_p); 
 
-        G4double beamCurrent = 30.0e-3; // تم ضبطه على 30mA حسب النسخة الثانية
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "                 NORMALIZED CURRENT                  " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << std::scientific; 
+        G4cout << "Thermal               : " << curThermal    << " n/cm^2.primary" << G4endl;
+        G4cout << "Epithermal            : " << curEpithermal << " n/cm^2.primary" << G4endl;
+        G4cout << "Fast                  : " << curFast       << " n/cm^2.primary" << G4endl;
+        G4cout << "Gamma                 : " << curGamma      << " photons/cm^2.primary" << G4endl;
+        G4cout << "=====================================================" << G4endl;
+
+        G4double beamCurrent = 20.0e-3; 
         G4double protonCharge = 1.602176634e-19; 
         G4double protonsPerSecond = beamCurrent / protonCharge; 
 
@@ -176,6 +226,16 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
         G4double realFluxFast       = fluxFast * protonsPerSecond;
         G4double realFluxGamma      = fluxGamma * protonsPerSecond;
 
+        G4cout << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "                REAL CURRENT @ 20 mA                 " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "Thermal               : " << realCurThermal    << " n/cm^2.s" << G4endl;
+        G4cout << "Epithermal            : " << realCurEpithermal << " n/cm^2.s" << G4endl;
+        G4cout << "Fast                  : " << realCurFast       << " n/cm^2.s" << G4endl;
+        G4cout << "Gamma                 : " << realCurGamma      << " photons/cm^2.s" << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        
         G4double ratioEpithermalThermal = (realCurThermal > 0.0) ? (realCurEpithermal / realCurThermal) : 0.0;
         G4double ratioFluxEpithermalThermal = (realFluxThermal > 0.0) ? (realFluxEpithermal / realFluxThermal) : 0.0;
         
@@ -187,27 +247,39 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
 
         G4double directionality = (masterEpithermalFlux > 0.0) ? (masterEpithermalCurrent / masterEpithermalFlux) : 0.0;
 
-        // طباعة الملخص للـ Run الحالي
-        G4cout << "\n=====================================================" << G4endl;
-        G4cout << "         COMPARATIVE RUN RESULTS (Config " << fConfigId << ")   " << G4endl;
+        // =====================================================
+        // 1. Beam Performance — Current
+        // =====================================================
+        G4cout << G4endl;
         G4cout << "=====================================================" << G4endl;
-        G4cout << "Epithermal Flux (Real)       : " << realFluxEpithermal << " n/cm^2.s" << G4endl;
-        G4cout << "J_epithermal / J_thermal     : " << ratioEpithermalThermal << G4endl;
-        G4cout << "Directionality (J / Phi_epi) : " << directionality << G4endl;
-        G4cout << "=====================================================\n" << G4endl;
+        G4cout << "            BEAM PERFORMANCE — CURRENT               " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << std::defaultfloat; 
+        G4cout << "Epithermal Current        : " << realCurEpithermal << " n/cm^2.s" << G4endl;
+        G4cout << "Epi / Thermal             : " << ratioEpithermalThermal << G4endl;
+        G4cout << std::scientific;
+        G4cout << "K_fast / J_epi            : " << doseFastPerEpithermal  << " Gy.cm^2" << G4endl;
+        G4cout << "K_gamma / J_epi           : " << doseGammaPerEpithermal << " Gy.cm^2" << G4endl;
+        G4cout << "=====================================================" << G4endl;
+     
+        // =====================================================
+        // 2. Beam Performance — Flux
+        // =====================================================
+        G4cout << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << "             BEAM PERFORMANCE — FLUX                 " << G4endl;
+        G4cout << "=====================================================" << G4endl;
+        G4cout << std::defaultfloat; 
+        G4cout << "Epithermal Flux           : " << realFluxEpithermal << " n/cm^2.s" << G4endl;
+        G4cout << "Epi / Thermal             : " << ratioFluxEpithermalThermal << G4endl;
+        G4cout << std::scientific;
+        G4cout << "K_fast / Phi_epi          : " << doseFastPerPhiEpithermal  << " Gy.cm^2" << G4endl;
+        G4cout << "K_gamma / Phi_epi         : " << doseGammaPerPhiEpithermal << " Gy.cm^2" << G4endl;
+        G4cout << std::defaultfloat;
+        G4cout << "Directionality J/Phi      : " << directionality << G4endl;
+        G4cout << "=====================================================" << G4endl;
 
-        // استخراج أبعاد المكونات الحالية للـ 108 حالات
-        auto detectorConstruction = static_cast<const MyDetectorConstruction*>(
-            G4RunManager::GetRunManager()->GetUserDetectorConstruction()
-        );
-        
-        G4double modThick   = detectorConstruction ? (detectorConstruction->GetModeratorThickness() / CLHEP::cm) : 0.0;
-        G4double refThick   = detectorConstruction ? (detectorConstruction->GetReflectorThickness() / CLHEP::cm) : 0.0;
-        G4double fastThick  = detectorConstruction ? (detectorConstruction->GetFastFilterThickness() / CLHEP::cm) : 0.0;
-        G4double gammaThick = detectorConstruction ? (detectorConstruction->GetGammaFilterThickness() / CLHEP::cm) : 0.0;
-        G4double collLength = detectorConstruction ? (detectorConstruction->GetCollimatorLength() / CLHEP::cm) : 0.0;
-
-        // --- 1. حفظ نتائج التيار في ملف bnct_108_sweep_surface_current.csv ---
+        // --- 1. حفظ نتائج التيار
         {
             std::ifstream checkFile1("bnct_108_sweep_surface_current.csv");
             bool isEmpty1 = !checkFile1.is_open() || checkFile1.peek() == std::ifstream::traits_type::eof();
@@ -230,7 +302,7 @@ void MyRunAction::EndOfRunAction(const G4Run* aRun)
             file1.close();
         }
 
-        // --- 2. حفظ نتائج الفيض في ملف bnct_108_sweep_surface_flux.csv ---
+        // --- 2. حفظ نتائج الفيض 
         {
             std::ifstream checkFile2("bnct_108_sweep_surface_flux.csv");
             bool isEmpty2 = !checkFile2.is_open() || checkFile2.peek() == std::ifstream::traits_type::eof();
