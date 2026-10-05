@@ -49,17 +49,15 @@ int main(int argc, char** argv)
     // ====================================================================================
     UImanager->ApplyCommand("/process/had/particle_hp/do_not_adjust_final_state true");
 
-    // ====================================================================================
-    // 2. تفعيل حلقات الـ 108 configurations برمجياً عبر الـ Nested For Loops
-    // ====================================================================================
 
-    // تعريف مصفوفات القيم الخمسة (حاصل الضرب = 3 * 3 * 3 * 2 * 2 = 108)
-    G4double modValues[]   = {32.0*cm, 34.0*cm, 36.0*cm}; // 3 قيم
-    G4double refValues[]   = {20.0*cm, 25.0*cm, 30.0*cm}; // 3 قيم
-    G4double fastValues[]  = {0.4*cm,  0.5*cm,  0.6*cm};  // 3 قيم
-    G4double gammaValues[] = {2.5*cm,  3.0*cm};            // قيمتان
-    G4double collValues[]  = {3.0*cm,  4.0*cm};            // قيمتان
-
+    G4double modValues[]   = {15.0*cm, 20.0*cm, 25.0*cm}; 
+    G4double refValues[]   = {15.0*cm, 20.0*cm, 25.0*cm}; 
+    G4double fastValues[]  = {0.6*cm, 0.7*cm};  
+    G4double gammaValues[] = {3.0*cm, 4.0*cm};            
+    G4double collValues[]  = {3.0*cm, 4.0*cm}; 
+    
+  
+    
     // جلب مؤشر الـ DetectorConstruction لتطبيق القيم ودفع التحديثات الهندسية
     auto detectorConstruction = const_cast<MyDetectorConstruction*>(
         dynamic_cast<const MyDetectorConstruction*>(runManager->GetUserDetectorConstruction())
@@ -70,7 +68,7 @@ int main(int argc, char** argv)
     // الحلقات المتداخلة الخمسة
     for (int i = 0; i < 3; i++) {            // للمودريتور
         for (int j = 0; j < 3; j++) {        // للريفلعيتر
-            for (int k = 0; k < 3; k++) {   // للفلتر السريع
+            for (int k = 0; k < 2; k++) {   // للفلتر السريع
                 for (int l = 0; l < 2; l++) {   // لفلتر الجاما
                     for (int m = 0; m < 2; m++) { // للكوليماتور
                         
@@ -94,7 +92,7 @@ int main(int argc, char** argv)
                         G4cout << "========================================\n" << G4endl;
 
                         // تشغيل المحاكاة للحالة الحالية (1 مليون بروتون)
-                        runManager->BeamOn(1000000);
+                        runManager->BeamOn(100000000);
                     }
                 }
             }
